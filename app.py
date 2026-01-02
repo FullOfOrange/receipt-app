@@ -9,6 +9,7 @@ import os
 import sys
 import webbrowser
 import threading
+import tempfile
 from datetime import datetime
 from flask import Flask, render_template, request, jsonify
 import pdfplumber
@@ -148,8 +149,8 @@ def upload():
     if not file.filename.lower().endswith('.pdf'):
         return jsonify({'error': 'PDF 파일만 지원합니다'}), 400
     
-    # 임시 파일로 저장
-    temp_path = '/tmp/receipt_temp.pdf'
+    # 임시 파일로 저장 (OS에 맞는 임시 디렉토리 사용)
+    temp_path = os.path.join(tempfile.gettempdir(), 'receipt_temp.pdf')
     file.save(temp_path)
     
     try:
