@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>쿠팡 영수증 변환기</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f5f5;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+        
+        h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        
+        .main-content {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        
+        .upload-section {
+            flex: 1;
+        }
+        
+        .drop-zone {
+            border: 3px dashed #ccc;
+            border-radius: 12px;
+            padding: 60px 20px;
+            text-align: center;
+            background: white;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .drop-zone:hover,
+        .drop-zone.dragover {
+            border-color: #e31937;
+            background: #fff5f5;
+        }
+        
+        .drop-zone-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+        
+        .drop-zone-text {
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .drop-zone-text strong {
+            color: #e31937;
+        }
+        
+        #fileInput {
+            display: none;
+        }
+        
+        .preview-section {
+            width: 280px;
+            flex-shrink: 0;
+        }
+        
+        .receipt-preview {
+            background: white;
+            padding: 0;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .receipt-inner {
+            padding: 16px;
+            font-family: 'D2Coding', 'Consolas', monospace;
+            font-size: 11px;
+            line-height: 1.5;
+        }
+        
+        .receipt-header {
+            text-align: center;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .receipt-store {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .receipt-date {
+            color: #666;
+            font-size: 12px;
+        }
+        
+        .receipt-items {
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 12px;
+            margin-bottom: 12px;
+        }
+        
+        .receipt-item {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            gap: 8px;
+        }
+        
+        .item-name {
+            flex: 1;
+            word-break: break-all;
+            font-size: 10px;
+        }
+        
+        .item-qty {
+            color: #888;
+            white-space: nowrap;
+        }
+        
+        .item-price {
+            text-align: right;
+            white-space: nowrap;
+            font-weight: 500;
+        }
+        
+        .receipt-summary {
+            font-size: 11px;
+        }
+        
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 4px;
+        }
+        
+        .summary-row.discount {
+            color: #e31937;
+        }
+        
+        .summary-row.total {
+            font-weight: bold;
+            font-size: 14px;
+            margin-top: 8px;
+            padding-top: 8px;
+            border-top: 2px solid #333;
+        }
+        
+        .placeholder {
+            color: #999;
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .btn-print {
+            width: 100%;
+            padding: 12px;
+            background: #e31937;
+            color: white;
+            border: none;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        
+        .btn-print:hover {
+            background: #c01530;
+        }
+        
+        .btn-print:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #666;
+        }
+        
+        .error {
+            color: #e31937;
+            text-align: center;
+            padding: 20px;
+        }
+        
+        /* 프린트 스타일 */
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .upload-section,
+            .btn-print,
+            h1 {
+                display: none !important;
+            }
+            
+            .main-content {
+                display: block;
+            }
+            
+            .preview-section {
+                width: 70mm;
+                margin: 0;
+            }
+            
+            .receipt-preview {
+                box-shadow: none;
+                border: none;
+            }
+            
+            @page {
+                size: 70mm auto;
+                margin: 5mm;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🧾 쿠팡 영수증 변환기</h1>
+        
+        <div class="main-content">
+            <div class="upload-section">
+                <div class="drop-zone" id="dropZone">
+                    <div class="drop-zone-icon">📄</div>
+                    <div class="drop-zone-text">
+                        쿠팡 거래명세서 PDF를 여기에 드래그하거나<br>
+                        <strong>클릭하여 파일 선택</strong>
+                    </div>
+                </div>
+                <input type="file" id="fileInput" accept=".pdf">
+            </div>
+            
+            <div class="preview-section">
+                <div class="receipt-preview">
+                    <div id="receiptContent">
+                        <div class="placeholder">
+                            PDF를 업로드하면<br>영수증 미리보기가<br>여기에 표시됩니다
+                        </div>
+                    </div>
+                    <button class="btn-print" id="btnPrint" disabled onclick="window.print()">
+                        🖨️ 프린트
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const dropZone = document.getElementById('dropZone');
+        const fileInput = document.getElementById('fileInput');
+        const receiptContent = document.getElementById('receiptContent');
+        const btnPrint = document.getElementById('btnPrint');
+        
+        // 드래그앤드롭 이벤트
+        dropZone.addEventListener('click', () => fileInput.click());
+        
+        dropZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            dropZone.classList.add('dragover');
+        });
+        
+        dropZone.addEventListener('dragleave', () => {
+            dropZone.classList.remove('dragover');
+        });
+        
+        dropZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            dropZone.classList.remove('dragover');
+            const file = e.dataTransfer.files[0];
+            if (file) handleFile(file);
+        });
+        
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        });
+        
+        async function handleFile(file) {
+            if (!file.name.toLowerCase().endsWith('.pdf')) {
+                showError('PDF 파일만 지원합니다');
+                return;
+            }
+            
+            showLoading();
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (data.error) {
+                    showError(data.error);
+                } else {
+                    renderReceipt(data);
+                    btnPrint.disabled = false;
+                }
+            } catch (err) {
+                showError('업로드 중 오류가 발생했습니다');
+            }
+        }
+        
+        function showLoading() {
+            receiptContent.innerHTML = '<div class="loading">⏳ 처리 중...</div>';
+            btnPrint.disabled = true;
+        }
+        
+        function showError(msg) {
+            receiptContent.innerHTML = `<div class="error">❌ ${msg}</div>`;
+            btnPrint.disabled = true;
+        }
+        
+        function formatPrice(n) {
+            return n.toLocaleString('ko-KR');
+        }
+        
+        function truncateName(name, maxLen = 30) {
+            if (name.length <= maxLen) return name;
+            return name.substring(0, maxLen) + '...';
+        }
+        
+        function renderReceipt(data) {
+            let itemsHtml = data.items.map(item => `
+                <div class="receipt-item">
+                    <span class="item-name">${truncateName(item.name)}</span>
+                    <span class="item-qty">x${item.qty}</span>
+                    <span class="item-price">${formatPrice(item.price)}</span>
+                </div>
+            `).join('');
+            
+            let summaryHtml = `
+                <div class="summary-row">
+                    <span>소계</span>
+                    <span>${formatPrice(data.subtotal)}원</span>
+                </div>
+            `;
+            
+            if (data.shipping > 0) {
+                summaryHtml += `
+                    <div class="summary-row">
+                        <span>배송비</span>
+                        <span>${formatPrice(data.shipping)}원</span>
+                    </div>
+                `;
+            }
+            
+            if (data.discount > 0) {
+                summaryHtml += `
+                    <div class="summary-row discount">
+                        <span>할인</span>
+                        <span>-${formatPrice(data.discount)}원</span>
+                    </div>
+                `;
+            }
+            
+            summaryHtml += `
+                <div class="summary-row total">
+                    <span>총 결제</span>
+                    <span>${formatPrice(data.total)}원</span>
+                </div>
+            `;
+            
+            receiptContent.innerHTML = `
+                <div class="receipt-inner">
+                    <div class="receipt-header">
+                        <div class="receipt-store">${data.store}</div>
+                        <div class="receipt-date">${data.date}</div>
+                    </div>
+                    <div class="receipt-items">
+                        ${itemsHtml}
+                    </div>
+                    <div class="receipt-summary">
+                        ${summaryHtml}
+                    </div>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
