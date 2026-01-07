@@ -11,7 +11,7 @@ fi
 
 echo ""
 echo "🧾 쿠팡 영수증 변환기"
-echo "   브라우저에서 http://localhost:5000 접속"
+echo "   브라우저에서 http://localhost:8081 접속"
 echo "   종료: Ctrl+C"
 echo ""
 

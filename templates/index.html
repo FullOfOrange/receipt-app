@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,151 +11,354 @@
             padding: 0;
             box-sizing: border-box;
         }
-        
+
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
             background: #f5f5f5;
             min-height: 100vh;
             padding: 20px;
         }
-        
+
         .container {
-            max-width: 900px;
+            max-width: 1100px;
             margin: 0 auto;
         }
-        
+
         h1 {
             text-align: center;
             margin-bottom: 30px;
             color: #333;
         }
-        
+
         .main-content {
             display: flex;
             gap: 20px;
             align-items: flex-start;
         }
-        
-        .upload-section {
+
+        /* 좌측 영역: 인풋 + 수정 테이블 */
+        .left-section {
             flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
         }
-        
+
+        .upload-section {
+            width: 100%;
+        }
+
         .drop-zone {
             border: 3px dashed #ccc;
             border-radius: 12px;
-            padding: 60px 20px;
+            padding: 40px 20px;
             text-align: center;
             background: white;
             cursor: pointer;
             transition: all 0.3s;
         }
-        
+
         .drop-zone:hover,
         .drop-zone.dragover {
             border-color: #e31937;
             background: #fff5f5;
         }
-        
+
         .drop-zone-icon {
-            font-size: 48px;
-            margin-bottom: 16px;
+            font-size: 36px;
+            margin-bottom: 12px;
         }
-        
+
         .drop-zone-text {
             color: #666;
-            font-size: 16px;
+            font-size: 14px;
         }
-        
+
         .drop-zone-text strong {
             color: #e31937;
         }
-        
+
         #fileInput {
             display: none;
         }
-        
+
+        /* 수정 테이블 섹션 */
+        .edit-section {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+        }
+
+        .edit-section-header {
+            background: #333;
+            color: white;
+            padding: 12px 16px;
+            font-weight: bold;
+            font-size: 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .edit-section-header .btn-reset {
+            background: #666;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+            cursor: pointer;
+        }
+
+        .edit-section-header .btn-reset:hover {
+            background: #555;
+        }
+
+        .edit-table-container {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .edit-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+        }
+
+        .edit-table th {
+            background: #f8f8f8;
+            padding: 10px 12px;
+            text-align: left;
+            font-weight: 600;
+            border-bottom: 2px solid #eee;
+            position: sticky;
+            top: 0;
+        }
+
+        .edit-table th:nth-child(1) {
+            width: auto;
+        }
+
+        .edit-table th:nth-child(2) {
+            width: 100px;
+            text-align: right;
+        }
+
+        .edit-table th:nth-child(3) {
+            width: 70px;
+            text-align: center;
+        }
+
+        .edit-table th:nth-child(4) {
+            width: 90px;
+            text-align: right;
+        }
+
+        .edit-table th:nth-child(5) {
+            width: 60px;
+            text-align: center;
+        }
+
+        .edit-table td {
+            padding: 10px 12px;
+            border-bottom: 1px solid #eee;
+            vertical-align: middle;
+        }
+
+        .edit-table td:nth-child(2) {
+            text-align: right;
+        }
+
+        .edit-table td:nth-child(3) {
+            text-align: center;
+        }
+
+        .edit-table td:nth-child(4) {
+            text-align: right;
+        }
+
+        .edit-table td:nth-child(5) {
+            text-align: center;
+        }
+
+        .edit-table tr.deleted {
+            opacity: 0.4;
+            background: #f5f5f5;
+        }
+
+        .edit-table tr.deleted td {
+            text-decoration: line-through;
+        }
+
+        .edit-table .item-name-cell {
+            word-break: break-word;
+            max-width: 300px;
+        }
+
+        .edit-table .qty-input {
+            width: 50px;
+            padding: 6px 8px;
+            font-size: 13px;
+            text-align: center;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+
+        .edit-table .qty-input:focus {
+            outline: none;
+            border-color: #e31937;
+        }
+
+        .edit-table .discount-input {
+            width: 80px;
+            padding: 6px 8px;
+            font-size: 13px;
+            text-align: right;
+            border: 1px solid #e31937;
+            border-radius: 4px;
+            color: #e31937;
+        }
+
+        .edit-table .discount-input:focus {
+            outline: none;
+        }
+
+        .edit-table .btn-delete {
+            background: #e31937;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 10px;
+            font-size: 12px;
+            cursor: pointer;
+            min-width: 40px;
+        }
+
+        .edit-table .btn-delete:hover {
+            background: #c01530;
+        }
+
+        .edit-table .btn-delete.restore {
+            background: #666;
+        }
+
+        .edit-table .btn-delete.restore:hover {
+            background: #555;
+        }
+
+        .edit-placeholder {
+            padding: 40px 20px;
+            text-align: center;
+            color: #999;
+        }
+
+        .file-count {
+            text-align: center;
+            font-size: 11px;
+            color: #666;
+            padding: 8px;
+            background: #f0f0f0;
+        }
+
+        /* 우측 영역: 미리보기 */
         .preview-section {
             width: 280px;
             flex-shrink: 0;
         }
-        
+
         .receipt-preview {
             background: white;
             padding: 0;
             border-radius: 8px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
             overflow: hidden;
         }
-        
+
+        .cut-line-container {
+            /* 프린트 시에만 테두리 표시 */
+        }
+
         .receipt-inner {
             padding: 16px;
             font-family: 'D2Coding', 'Consolas', monospace;
             font-size: 11px;
             line-height: 1.5;
         }
-        
+
         .receipt-header {
             text-align: center;
             border-bottom: 1px dashed #ccc;
             padding-bottom: 12px;
             margin-bottom: 12px;
         }
-        
+
         .receipt-store {
             font-size: 18px;
             font-weight: bold;
             margin-bottom: 4px;
         }
-        
+
         .receipt-date {
             color: #666;
             font-size: 12px;
         }
-        
+
         .receipt-items {
             border-bottom: 1px dashed #ccc;
             padding-bottom: 12px;
             margin-bottom: 12px;
         }
-        
+
         .receipt-item {
             display: flex;
             justify-content: space-between;
             margin-bottom: 8px;
             gap: 8px;
         }
-        
+
         .item-name {
             flex: 1;
             word-break: break-all;
             font-size: 10px;
         }
-        
+
         .item-qty {
             color: #888;
             white-space: nowrap;
+            font-size: 10px;
         }
-        
+
         .item-price {
             text-align: right;
             white-space: nowrap;
             font-weight: 500;
         }
-        
+
+        .item-price-wrapper {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .item-discount-text {
+            color: #e31937;
+            font-size: 9px;
+        }
+
         .receipt-summary {
             font-size: 11px;
         }
-        
+
         .summary-row {
             display: flex;
             justify-content: space-between;
             margin-bottom: 4px;
         }
-        
+
         .summary-row.discount {
             color: #e31937;
         }
-        
+
         .summary-row.total {
             font-weight: bold;
             font-size: 14px;
@@ -162,13 +366,13 @@
             padding-top: 8px;
             border-top: 2px solid #333;
         }
-        
+
         .placeholder {
             color: #999;
             text-align: center;
             padding: 40px 20px;
         }
-        
+
         .btn-print {
             width: 100%;
             padding: 12px;
@@ -180,55 +384,62 @@
             cursor: pointer;
             transition: background 0.2s;
         }
-        
+
         .btn-print:hover {
             background: #c01530;
         }
-        
+
         .btn-print:disabled {
             background: #ccc;
             cursor: not-allowed;
         }
-        
+
         .loading {
             text-align: center;
             padding: 20px;
             color: #666;
         }
-        
+
         .error {
             color: #e31937;
             text-align: center;
             padding: 20px;
         }
-        
+
         /* 프린트 스타일 */
         @media print {
             body {
                 background: white;
                 padding: 0;
             }
-            
-            .upload-section,
+
+            .left-section,
             .btn-print,
             h1 {
                 display: none !important;
             }
-            
+
             .main-content {
                 display: block;
             }
-            
+
             .preview-section {
                 width: 70mm;
                 margin: 0;
             }
-            
+
             .receipt-preview {
                 box-shadow: none;
                 border: none;
             }
-            
+
+            .cut-line-container {
+                display: block;
+                border: 1px dashed #333;
+                padding: 8px 8px 20px 8px;
+                margin: 4px;
+            }
+
             @page {
                 size: 70mm auto;
                 margin: 5mm;
@@ -236,22 +447,41 @@
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <h1>🧾 쿠팡 영수증 변환기</h1>
-        
+
         <div class="main-content">
-            <div class="upload-section">
-                <div class="drop-zone" id="dropZone">
-                    <div class="drop-zone-icon">📄</div>
-                    <div class="drop-zone-text">
-                        쿠팡 거래명세서 PDF를 여기에 드래그하거나<br>
-                        <strong>클릭하여 파일 선택</strong>
+            <!-- 좌측: 인풋 + 수정 테이블 -->
+            <div class="left-section">
+                <div class="upload-section">
+                    <div class="drop-zone" id="dropZone">
+                        <div class="drop-zone-icon">📄</div>
+                        <div class="drop-zone-text">
+                            쿠팡 거래명세서 PDF를 여기에 드래그하거나<br>
+                            <strong>클릭하여 파일 선택</strong>
+                        </div>
                     </div>
+                    <input type="file" id="fileInput" accept=".pdf">
                 </div>
-                <input type="file" id="fileInput" accept=".pdf">
+
+                <!-- 수정 테이블 -->
+                <div class="edit-section">
+                    <div class="edit-section-header">
+                        <span>📝 항목 수정</span>
+                        <button class="btn-reset" onclick="resetData()">🔄 초기화</button>
+                    </div>
+                    <div id="editTableContent">
+                        <div class="edit-placeholder">
+                            PDF를 업로드하면 여기서 항목을 수정할 수 있습니다
+                        </div>
+                    </div>
+                    <div class="file-count" id="fileCount"></div>
+                </div>
             </div>
-            
+
+            <!-- 우측: 미리보기 (인쇄용) -->
             <div class="preview-section">
                 <div class="receipt-preview">
                     <div id="receiptContent">
@@ -266,102 +496,329 @@
             </div>
         </div>
     </div>
-    
+
     <script>
         const dropZone = document.getElementById('dropZone');
         const fileInput = document.getElementById('fileInput');
         const receiptContent = document.getElementById('receiptContent');
+        const editTableContent = document.getElementById('editTableContent');
         const btnPrint = document.getElementById('btnPrint');
-        
+        const fileCountEl = document.getElementById('fileCount');
+
+        // 전역 상태 - 영수증 데이터
+        let receiptData = null;
+        let uploadedFileCount = 0;
+
         // 드래그앤드롭 이벤트
         dropZone.addEventListener('click', () => fileInput.click());
-        
+
         dropZone.addEventListener('dragover', (e) => {
             e.preventDefault();
             dropZone.classList.add('dragover');
         });
-        
+
         dropZone.addEventListener('dragleave', () => {
             dropZone.classList.remove('dragover');
         });
-        
+
         dropZone.addEventListener('drop', (e) => {
             e.preventDefault();
             dropZone.classList.remove('dragover');
             const file = e.dataTransfer.files[0];
             if (file) handleFile(file);
         });
-        
+
         fileInput.addEventListener('change', (e) => {
             const file = e.target.files[0];
             if (file) handleFile(file);
         });
-        
+
         async function handleFile(file) {
             if (!file.name.toLowerCase().endsWith('.pdf')) {
                 showError('PDF 파일만 지원합니다');
                 return;
             }
-            
+
             showLoading();
-            
+
             const formData = new FormData();
             formData.append('file', file);
-            
+
             try {
                 const response = await fetch('/upload', {
                     method: 'POST',
                     body: formData
                 });
-                
+
                 const data = await response.json();
-                
+
                 if (data.error) {
                     showError(data.error);
                 } else {
-                    renderReceipt(data);
+                    // 원가 정보 저장 및 deleted 플래그 초기화
+                    data.items.forEach(item => {
+                        item.originalPrice = item.price;
+                        item.originalQty = item.qty;
+                        item.deleted = false;
+                        item.itemDiscount = 0;  // 항목별 할인
+                    });
+
+                    // 기존 데이터가 있으면 병합, 없으면 새로 설정
+                    if (receiptData) {
+                        mergeData(data);
+                    } else {
+                        receiptData = data;
+                    }
+
+                    uploadedFileCount++;
+                    updateFileCount();
+                    renderAll();
                     btnPrint.disabled = false;
                 }
             } catch (err) {
                 showError('업로드 중 오류가 발생했습니다');
             }
         }
-        
+
+        // 데이터 병합 (동일 상품명은 수량 합산)
+        function mergeData(newData) {
+            newData.items.forEach(newItem => {
+                // 동일 상품명 찾기
+                const existingItem = receiptData.items.find(item => item.name === newItem.name);
+
+                if (existingItem) {
+                    // 수량 합산
+                    existingItem.qty += newItem.qty;
+                    existingItem.originalQty += newItem.originalQty;
+                    existingItem.originalPrice += newItem.originalPrice;
+                } else {
+                    // 새 항목 추가
+                    receiptData.items.push(newItem);
+                }
+            });
+
+            // 금액 정보 합산
+            receiptData.shipping += newData.shipping;
+            receiptData.discount += newData.discount;
+
+            // 총액 재계산
+            recalculateTotals();
+        }
+
+        // 초기화
+        function resetData() {
+            receiptData = null;
+            uploadedFileCount = 0;
+            updateFileCount();
+            btnPrint.disabled = true;
+            receiptContent.innerHTML = `
+                <div class="placeholder">
+                    PDF를 업로드하면<br>영수증 미리보기가<br>여기에 표시됩니다
+                </div>
+            `;
+            editTableContent.innerHTML = `
+                <div class="edit-placeholder">
+                    PDF를 업로드하면 여기서 항목을 수정할 수 있습니다
+                </div>
+            `;
+        }
+
+        // 파일 개수 표시
+        function updateFileCount() {
+            if (uploadedFileCount > 0) {
+                fileCountEl.textContent = `파일 ${uploadedFileCount}개 병합됨`;
+            } else {
+                fileCountEl.textContent = '';
+            }
+        }
+
         function showLoading() {
             receiptContent.innerHTML = '<div class="loading">⏳ 처리 중...</div>';
+            editTableContent.innerHTML = '<div class="loading">⏳ 처리 중...</div>';
             btnPrint.disabled = true;
         }
-        
+
         function showError(msg) {
             receiptContent.innerHTML = `<div class="error">❌ ${msg}</div>`;
+            editTableContent.innerHTML = `<div class="error">❌ ${msg}</div>`;
             btnPrint.disabled = true;
         }
-        
+
         function formatPrice(n) {
             return n.toLocaleString('ko-KR');
         }
-        
+
         function truncateName(name, maxLen = 30) {
             if (name.length <= maxLen) return name;
             return name.substring(0, maxLen) + '...';
         }
-        
-        function renderReceipt(data) {
-            let itemsHtml = data.items.map(item => `
-                <div class="receipt-item">
-                    <span class="item-name">${truncateName(item.name)}</span>
-                    <span class="item-qty">x${item.qty}</span>
-                    <span class="item-price">${formatPrice(item.price)}</span>
+
+        // 수량 변경 핸들러
+        function updateItemQty(index, newQty) {
+            if (!receiptData) return;
+            const qty = Math.max(0, parseInt(newQty) || 0);
+            receiptData.items[index].qty = qty;
+            recalculateTotals();
+            renderAll();
+        }
+
+        // 항목 삭제/복구 토글
+        function toggleDeleteItem(index) {
+            if (!receiptData) return;
+            receiptData.items[index].deleted = !receiptData.items[index].deleted;
+            recalculateTotals();
+            renderAll();
+        }
+
+        // 항목별 할인 변경 핸들러
+        function updateItemDiscount(index, newDiscount) {
+            if (!receiptData) return;
+            receiptData.items[index].itemDiscount = Math.max(0, parseInt(newDiscount) || 0);
+            recalculateTotals();
+            renderAll();
+        }
+
+        // 총 할인 변경 핸들러
+        function updateTotalDiscount(newDiscount) {
+            if (!receiptData) return;
+            receiptData.discount = Math.max(0, parseInt(newDiscount) || 0);
+            recalculateTotals();
+            renderAll();
+        }
+
+        // 총액 재계산
+        function recalculateTotals() {
+            if (!receiptData) return;
+
+            let subtotal = 0;
+            let itemDiscountTotal = 0;
+
+            receiptData.items.forEach(item => {
+                if (!item.deleted && item.qty > 0) {
+                    // 단가 * 수량
+                    const unitPrice = item.originalPrice / (item.originalQty || 1);
+                    subtotal += unitPrice * item.qty;
+                    itemDiscountTotal += (item.itemDiscount || 0);
+                }
+            });
+
+            receiptData.subtotal = Math.round(subtotal);
+            // 총 할인 = 기존 PDF 할인 + 항목별 할인 합계
+            receiptData.totalDiscount = receiptData.discount + itemDiscountTotal;
+            receiptData.total = receiptData.subtotal + receiptData.shipping - receiptData.totalDiscount;
+        }
+
+        // 전체 렌더링
+        function renderAll() {
+            renderEditTable();
+            renderReceipt();
+        }
+
+        // 수정 테이블 렌더링
+        function renderEditTable() {
+            if (!receiptData) return;
+            const data = receiptData;
+
+            let rowsHtml = data.items.map((item, index) => {
+                const deletedClass = item.deleted ? 'deleted' : '';
+                const btnText = item.deleted ? '복구' : 'X';
+                const btnClass = item.deleted ? 'btn-delete restore' : 'btn-delete';
+                // 단가 계산
+                const unitPrice = Math.round(item.originalPrice / (item.originalQty || 1));
+                const discountValue = item.itemDiscount || 0;
+
+                return `
+                <tr class="${deletedClass}">
+                    <td class="item-name-cell">${item.name}</td>
+                    <td>${formatPrice(unitPrice)}원</td>
+                    <td>
+                        <input type="number" class="qty-input" value="${item.qty}" min="0" 
+                               onchange="updateItemQty(${index}, this.value)">
+                    </td>
+                    <td>
+                        <input type="number" class="discount-input" value="${discountValue}" min="0" 
+                               placeholder="0" onchange="updateItemDiscount(${index}, this.value)">
+                    </td>
+                    <td>
+                        <button class="${btnClass}" onclick="toggleDeleteItem(${index})">${btnText}</button>
+                    </td>
+                </tr>
+            `;
+            }).join('');
+
+            editTableContent.innerHTML = `
+                <div class="edit-table-container">
+                    <table class="edit-table">
+                        <thead>
+                            <tr>
+                                <th>상품명</th>
+                                <th>단가</th>
+                                <th>수량</th>
+                                <th>할인</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${rowsHtml}
+                        </tbody>
+                        <tfoot>
+                            <tr class="total-discount-row">
+                                <td colspan="3" style="text-align: right; font-weight: bold;">총 할인</td>
+                                <td>
+                                    <input type="number" class="discount-input" value="${data.discount}" min="0" 
+                                           placeholder="0" onchange="updateTotalDiscount(this.value)">
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tfoot>
+                    </table>
                 </div>
-            `).join('');
-            
+            `;
+        }
+
+        // 미리보기 렌더링 (인쇄용 - 편집 UI 없음)
+        function renderReceipt() {
+            if (!receiptData) return;
+            const data = receiptData;
+
+            // 삭제되지 않은 항목만 표시
+            let itemsHtml = data.items
+                .filter(item => !item.deleted && item.qty > 0)
+                .map((item) => {
+                    // 단가 계산
+                    const unitPrice = item.originalPrice / (item.originalQty || 1);
+                    const itemTotal = Math.round(unitPrice * item.qty);
+                    const discountValue = item.itemDiscount || 0;
+
+                    // 할인 표시 텍스트
+                    const discountText = discountValue > 0
+                        ? `<div class="item-discount-text">-${formatPrice(discountValue)}</div>`
+                        : '';
+
+                    // 수량 표시 (1개 초과일 때만)
+                    const qtyText = item.qty > 1
+                        ? `<span class="item-qty">x${item.qty}</span>`
+                        : '';
+
+                    return `
+                    <div class="receipt-item">
+                        <span class="item-name">${truncateName(item.name)}</span>
+                        ${qtyText}
+                        <div class="item-price-wrapper">
+                            <span class="item-price">${formatPrice(itemTotal)}</span>
+                            ${discountText}
+                        </div>
+                    </div>
+                `;
+                }).join('');
+
             let summaryHtml = `
                 <div class="summary-row">
                     <span>소계</span>
                     <span>${formatPrice(data.subtotal)}원</span>
                 </div>
             `;
-            
+
             if (data.shipping > 0) {
                 summaryHtml += `
                     <div class="summary-row">
@@ -370,38 +827,42 @@
                     </div>
                 `;
             }
-            
-            if (data.discount > 0) {
+
+            if (data.totalDiscount > 0 || data.discount > 0) {
+                const displayDiscount = data.totalDiscount || data.discount;
                 summaryHtml += `
                     <div class="summary-row discount">
                         <span>할인</span>
-                        <span>-${formatPrice(data.discount)}원</span>
+                        <span>-${formatPrice(displayDiscount)}원</span>
                     </div>
                 `;
             }
-            
+
             summaryHtml += `
                 <div class="summary-row total">
                     <span>총 결제</span>
                     <span>${formatPrice(data.total)}원</span>
                 </div>
             `;
-            
+
             receiptContent.innerHTML = `
-                <div class="receipt-inner">
-                    <div class="receipt-header">
-                        <div class="receipt-store">${data.store}</div>
-                        <div class="receipt-date">${data.date}</div>
-                    </div>
-                    <div class="receipt-items">
-                        ${itemsHtml}
-                    </div>
-                    <div class="receipt-summary">
-                        ${summaryHtml}
+                <div class="cut-line-container">
+                    <div class="receipt-inner">
+                        <div class="receipt-header">
+                            <div class="receipt-store">${data.store}</div>
+                            <div class="receipt-date">${data.date}</div>
+                        </div>
+                        <div class="receipt-items">
+                            ${itemsHtml}
+                        </div>
+                        <div class="receipt-summary">
+                            ${summaryHtml}
+                        </div>
                     </div>
                 </div>
             `;
         }
     </script>
 </body>
+
 </html>

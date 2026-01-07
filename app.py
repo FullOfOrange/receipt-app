@@ -174,7 +174,7 @@ app.jinja_env.filters['price'] = format_price
 
 
 if __name__ == '__main__':
-    port = 5000
+    port = 8081
     url = f'http://localhost:{port}'
     
     print("🧾 쿠팡 영수증 변환기")
